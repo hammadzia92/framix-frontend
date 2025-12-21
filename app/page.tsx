@@ -1,12 +1,12 @@
 'use client'
 
-import { Search, ArrowUpRight } from 'lucide-react'
+import { Search, Download, Star, Users, Code, BookOpen, Heart } from 'lucide-react'
 import Image from 'next/image'
-import logo from '@/components/images/logo.png'
-import { useRef, useState, useEffect } from 'react'
 import FloatingComponentGallery from '@/components/FloatingComponentGallery'
 import TrustBar from '@/components/TrustBar'
 import WhatIsFramix from '@/components/WhatIsFramix'
+import Footer from '@/components/Footer'
+import Header from '@/components/Header'
 import image1 from '@/components/images/image1.png'
 import image2 from '@/components/images/image2.png'
 import image3 from '@/components/images/image3.png'
@@ -27,6 +27,10 @@ import image17 from '@/components/images/image17.png'
 import image18 from '@/components/images/image18.png'
 import image19 from '@/components/images/image19.png'
 import image20 from '@/components/images/image20.png'
+import userLoveIcon from '@/components/images/iconoir_user-love.png'
+import author1 from '@/components/images/author1.jpg'
+import author2 from '@/components/images/author2.jpg'
+import vectorIcon from '@/components/images/lucide/Vector.png'
 
 // Component images array using images 1-20
 const componentImages = [
@@ -53,374 +57,15 @@ const componentImages = [
 ]
 
 export default function Home() {
-  const homeRef = useRef<HTMLDivElement>(null)
-  const componentsRef = useRef<HTMLDivElement>(null)
-  const projectsRef = useRef<HTMLDivElement>(null)
-  const blogsRef = useRef<HTMLDivElement>(null)
-  const pricingRef = useRef<HTMLDivElement>(null)
-  
-  const [activeNav, setActiveNav] = useState('home')
-  const [sliderStyle, setSliderStyle] = useState({ left: 0, width: 79 })
-  const [scrollY, setScrollY] = useState(0)
-  const navButtonRefs = {
-    home: useRef<HTMLButtonElement>(null),
-    components: useRef<HTMLButtonElement>(null),
-    projects: useRef<HTMLButtonElement>(null),
-    blogs: useRef<HTMLButtonElement>(null),
-    pricing: useRef<HTMLButtonElement>(null),
-  }
-  const navContainerRef = useRef<HTMLDivElement>(null)
-  const buttonPositionsRef = useRef<Record<string, { left: number; width: number }>>({})
-  const isProgrammaticScrollRef = useRef(false)
-
-  const calculateButtonPosition = (navKey: string): { left: number; width: number } | null => {
-    const buttonRef = navButtonRefs[navKey as keyof typeof navButtonRefs]
-    const container = navContainerRef.current
-    
-    if (buttonRef.current && container) {
-      const buttonRect = buttonRef.current.getBoundingClientRect()
-      const containerRect = container.getBoundingClientRect()
-      const left = buttonRect.left - containerRect.left
-      const width = buttonRect.width
-      return { left, width }
-    }
-    return null
-  }
-
-  const updateSliderPosition = (navKey: string) => {
-    // Update active nav for text color change
-    setActiveNav(navKey)
-    
-    // Calculate and update position based on scroll
-    const position = calculateButtonPosition(navKey)
-    if (position) {
-      buttonPositionsRef.current[navKey] = position
-      setSliderStyle(position)
-    }
-  }
-
-  useEffect(() => {
-    // Initialize slider position and cache all button positions
-    const navKeys = ['home', 'components', 'projects', 'blogs', 'pricing'] as const
-    
-    const initializePositions = () => {
-      navKeys.forEach((key) => {
-        const position = calculateButtonPosition(key)
-        if (position) {
-          buttonPositionsRef.current[key] = position
-        }
-      })
-      
-      // Set initial slider position
-      const homePosition = buttonPositionsRef.current['home']
-      if (homePosition) {
-        setSliderStyle(homePosition)
-        setActiveNav('home')
-      }
-    }
-    
-    // Wait for DOM to be ready
-    requestAnimationFrame(initializePositions)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  // Update active nav based on scroll position and track scroll for navbar effects
-  useEffect(() => {
-    const handleScroll = () => {
-      // Early return if programmatic scroll is active
-      if (isProgrammaticScrollRef.current) {
-        setScrollY(window.scrollY)
-        return
-      }
-      
-      setScrollY(window.scrollY)
-      
-      const sections = [
-        { ref: homeRef, key: 'home' },
-        { ref: componentsRef, key: 'components' },
-        { ref: projectsRef, key: 'projects' },
-        { ref: blogsRef, key: 'blogs' },
-        { ref: pricingRef, key: 'pricing' },
-      ]
-
-      const scrollPosition = window.scrollY + 150 // Offset for sticky header
-
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const section = sections[i]
-        if (section.ref.current) {
-          const sectionTop = section.ref.current.offsetTop
-          if (scrollPosition >= sectionTop) {
-            updateSliderPosition(section.key)
-            break
-          }
-        }
-      }
-    }
-
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  const scrollToSection = (ref: React.RefObject<HTMLDivElement>, navKey: string) => {
-    // Set flag to disable scroll-based nav updates during programmatic scroll
-    isProgrammaticScrollRef.current = true
-    
-    // Update slider position smoothly on click (will transition via transform)
-    updateSliderPosition(navKey)
-    
-    if (ref.current) {
-      const headerOffset = 100 // Account for sticky header
-      const elementPosition = ref.current.getBoundingClientRect().top
-      const offsetPosition = elementPosition + window.scrollY - headerOffset
-
-      // Use requestAnimationFrame for smoother animation
-      const startPosition = window.scrollY
-      const distance = offsetPosition - startPosition
-      const duration = 800 // 800ms animation
-      let start: number | null = null
-
-      const step = (timestamp: number) => {
-        if (!start) start = timestamp
-        const progress = timestamp - start
-        const percentage = Math.min(progress / duration, 1)
-        
-        // Easing function for smooth animation
-        const ease = percentage < 0.5 
-          ? 2 * percentage * percentage 
-          : 1 - Math.pow(-2 * percentage + 2, 2) / 2
-
-        window.scrollTo(0, startPosition + distance * ease)
-
-        if (percentage < 1) {
-          requestAnimationFrame(step)
-        } else {
-          // Re-enable scroll listener after animation completes
-          isProgrammaticScrollRef.current = false
-        }
-      }
-
-      requestAnimationFrame(step)
-    } else {
-      // If ref is not available, re-enable immediately
-      isProgrammaticScrollRef.current = false
-    }
-  }
 
   return (
+    <>
     <main className="min-h-screen bg-white" style={{ scrollBehavior: 'smooth' }}>
       {/* Header */}
-      <header className="w-full pt-6 px-5 lg:px-20 sticky top-0 z-50" style={{ background: 'transparent' }}>
-        <nav 
-          className="mx-auto flex items-center justify-between transition-all duration-300 relative"
-          style={{
-            maxWidth: '1280px',
-            width: '100%',
-            height: '56px',
-            borderRadius: '48px',
-            padding: '12px 24px',
-            gap: '10px',
-            background: 'linear-gradient(135deg, rgba(243, 243, 243, 0.4) 0%, rgba(255, 255, 255, 0.35) 100%)',
-            backdropFilter: 'blur(20px) saturate(150%)',
-            WebkitBackdropFilter: 'blur(20px) saturate(150%)',
-            border: '1px solid rgba(255, 255, 255, 0.4)',
-            boxShadow: '0px 8px 32px 0px rgba(0, 0, 0, 0.1), 0px 2px 8px 0px rgba(0, 0, 0, 0.05)',
-          }}
-        >
-          {/* Noise texture overlay */}
-          <div
-            className="absolute inset-0 rounded-[48px] pointer-events-none"
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.4'/%3E%3C/svg%3E")`,
-              opacity: 0.15,
-              mixBlendMode: 'overlay',
-            }}
-          />
-          {/* Logo */}
-          <div className="flex items-center relative z-10">
-            <Image
-              src={logo}
-              alt="Framix Logo"
-              width={161}
-              height={24}
-              className="object-contain"
-            />
-          </div>
-          
-          {/* Navigation Links */}
-          <div ref={navContainerRef} className="hidden md:flex items-center gap-2.5 relative z-10">
-            {/* Sliding Background Indicator */}
-            <div
-              className="absolute bg-[#5B94FF] rounded-[15px] transition-all duration-300 ease-out"
-              style={{
-                width: `${sliderStyle.width}px`,
-                height: '30px',
-                transform: `translateX(${sliderStyle.left}px)`,
-                zIndex: 0,
-                willChange: 'transform, width',
-              }}
-            />
-            
-            <button
-              ref={navButtonRefs.home}
-              onClick={() => scrollToSection(homeRef, 'home')}
-              className="relative z-10 px-4 py-2 transition-colors"
-              style={{
-                width: '79px',
-                height: '30px',
-                fontFamily: 'Manrope, sans-serif',
-                fontWeight: 600,
-                fontSize: '16px',
-                lineHeight: '100%',
-                letterSpacing: '0.02em',
-                color: activeNav === 'home' ? 'white' : '#0B0B0B',
-              }}
-              onMouseEnter={(e) => {
-                if (activeNav !== 'home') {
-                  e.currentTarget.style.color = '#0B0B0B'
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (activeNav !== 'home') {
-                  e.currentTarget.style.color = '#0B0B0B'
-                }
-              }}
-            >
-              Home
-            </button>
-            <button
-              ref={navButtonRefs.components}
-              onClick={() => scrollToSection(componentsRef, 'components')}
-              className="relative z-10 px-4 py-2 transition-colors"
-              style={{
-                fontFamily: 'Manrope, sans-serif',
-                fontWeight: 600,
-                fontSize: '16px',
-                lineHeight: '100%',
-                letterSpacing: '0.02em',
-                color: activeNav === 'components' ? 'white' : '#0B0B0B',
-              }}
-              onMouseEnter={(e) => {
-                if (activeNav !== 'components') {
-                  e.currentTarget.style.color = '#0B0B0B'
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (activeNav !== 'components') {
-                  e.currentTarget.style.color = '#0B0B0B'
-                }
-              }}
-            >
-              Components
-            </button>
-            <button
-              ref={navButtonRefs.projects}
-              onClick={() => scrollToSection(projectsRef, 'projects')}
-              className="relative z-10 px-4 py-2 transition-colors"
-              style={{
-                fontFamily: 'Manrope, sans-serif',
-                fontWeight: 600,
-                fontSize: '16px',
-                lineHeight: '100%',
-                letterSpacing: '0.02em',
-                color: activeNav === 'projects' ? 'white' : '#0B0B0B',
-              }}
-              onMouseEnter={(e) => {
-                if (activeNav !== 'projects') {
-                  e.currentTarget.style.color = '#0B0B0B'
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (activeNav !== 'projects') {
-                  e.currentTarget.style.color = '#0B0B0B'
-                }
-              }}
-            >
-              Projects
-            </button>
-            <button
-              ref={navButtonRefs.blogs}
-              onClick={() => scrollToSection(blogsRef, 'blogs')}
-              className="relative z-10 px-4 py-2 transition-colors"
-              style={{
-                fontFamily: 'Manrope, sans-serif',
-                fontWeight: 600,
-                fontSize: '16px',
-                lineHeight: '100%',
-                letterSpacing: '0.02em',
-                color: activeNav === 'blogs' ? 'white' : '#0B0B0B',
-              }}
-              onMouseEnter={(e) => {
-                if (activeNav !== 'blogs') {
-                  e.currentTarget.style.color = '#0B0B0B'
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (activeNav !== 'blogs') {
-                  e.currentTarget.style.color = '#0B0B0B'
-                }
-              }}
-            >
-              Blogs
-            </button>
-            <button
-              ref={navButtonRefs.pricing}
-              onClick={() => scrollToSection(pricingRef, 'pricing')}
-              className="relative z-10 px-4 py-2 transition-colors"
-              style={{
-                fontFamily: 'Manrope, sans-serif',
-                fontWeight: 600,
-                fontSize: '16px',
-                lineHeight: '100%',
-                letterSpacing: '0.02em',
-                color: activeNav === 'pricing' ? 'white' : '#0B0B0B',
-              }}
-              onMouseEnter={(e) => {
-                if (activeNav !== 'pricing') {
-                  e.currentTarget.style.color = '#0B0B0B'
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (activeNav !== 'pricing') {
-                  e.currentTarget.style.color = '#0B0B0B'
-                }
-              }}
-            >
-              Pricing
-            </button>
-          </div>
-          
-          {/* Search and CTA */}
-          <div className="flex items-center gap-4 relative z-10">
-            {/* Search icon with dashed line */}
-            <div className="relative flex flex-col items-center">
-              <Search className="w-5 h-5 text-gray-600 cursor-pointer relative z-10" />
-            </div>
-            <button 
-              className="flex items-center justify-center text-white transition-all duration-250 ease-out hover:opacity-90"
-              style={{
-                width: '158px',
-                height: '32px',
-                borderRadius: '16px',
-                padding: '4px 4px 4px 10px',
-                gap: '8px',
-                background: '#5B94FF',
-                boxShadow: '0px 2px 4px 0px rgba(22, 22, 22, 0.4)',
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '14px',
-                fontWeight: '500',
-              }}
-            >
-              Get Started
-              <ArrowUpRight className="w-4 h-4" />
-            </button>
-        </div>
-        </nav>
-      </header>
+      <Header />
 
       {/* Hero Section */}
-      <div ref={homeRef} className="container mx-auto px-6 lg:px-12 py-12 lg:py-16">
+      <div className="container mx-auto px-6 lg:px-12 py-12 lg:py-16">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
           {/* Left Content */}
           <div className="space-y-8">
@@ -533,38 +178,1193 @@ export default function Home() {
       {/* What is FRAMIX Section */}
       <WhatIsFramix />
 
-      {/* Components Section */}
-      <div ref={componentsRef} className="min-h-screen container mx-auto px-6 lg:px-12 py-12 lg:py-16 flex items-center">
-        <div>
-          <h2 className="text-4xl font-bold text-black mb-8">Components</h2>
-          <p className="text-gray-600 text-lg">Browse our collection of premium UI components.</p>
-        </div>
-      </div>
-
-      {/* Projects Section */}
-      <div ref={projectsRef} className="min-h-screen container mx-auto px-6 lg:px-12 py-12 lg:py-16 flex items-center">
-        <div>
-          <h2 className="text-4xl font-bold text-black mb-8">Projects</h2>
-          <p className="text-gray-600 text-lg">Explore our featured projects and templates.</p>
-        </div>
-      </div>
-
-      {/* Blogs Section */}
-      <div ref={blogsRef} className="min-h-screen container mx-auto px-6 lg:px-12 py-12 lg:py-16 flex items-center">
-        <div>
-          <h2 className="text-4xl font-bold text-black mb-8">Blogs</h2>
-          <p className="text-gray-600 text-lg">Read our latest articles and tutorials.</p>
-        </div>
+      {/* Everything You Need Section */}
+      <section className="w-full py-20 lg:py-32" style={{ background: '#262626' }}>
+        <div className="container mx-auto px-6 lg:px-12 max-w-7xl">
+          {/* Main Heading */}
+          <div className="text-center mb-16">
+            <h2 
+              style={{
+                fontFamily: 'Manrope, sans-serif',
+                fontWeight: 700,
+                fontSize: '36px',
+                lineHeight: '100%',
+                letterSpacing: '0%',
+                color: '#FFFFFF',
+                marginBottom: '24px',
+              }}
+            >
+              Everything you need to{' '}
+              <span style={{ color: '#5B94FF' }}>build faster</span>
+            </h2>
+            <p 
+              style={{
+                fontFamily: 'Rubik, sans-serif',
+                fontWeight: 400,
+                fontSize: '20px',
+                lineHeight: '30px',
+                letterSpacing: '-1%',
+                color: '#BFBFBF',
+                textAlign: 'center',
+                maxWidth: '800px',
+                margin: '0 auto',
+              }}
+            >
+              From initial concept to production deployment, Framix provides the tools, components, and guidance to streamline every step of your design and development process.
+            </p>
           </div>
 
-      {/* Pricing Section */}
-      <div ref={pricingRef} className="min-h-screen container mx-auto px-6 lg:px-12 py-12 lg:py-16 flex items-center">
-        <div>
-          <h2 className="text-4xl font-bold text-black mb-8">Pricing</h2>
-          <p className="text-gray-600 text-lg">Choose the plan that works for you.</p>
+          {/* Feature Row 1: Premium Component Library */}
+          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center mb-20 lg:mb-32">
+            {/* Left: Text Content */}
+            <div className="space-y-6">
+              <h3 
+                style={{
+                  fontFamily: 'Manrope, sans-serif',
+                  fontWeight: 600,
+                  fontSize: '28px',
+                  lineHeight: '100%',
+                  letterSpacing: '0%',
+                  color: '#FFFFFF',
+                }}
+              >
+                Premium Component Library
+              </h3>
+              <p 
+                style={{
+                  fontFamily: 'Rubik, sans-serif',
+                  fontWeight: 400,
+                  fontSize: '20px',
+                  lineHeight: '30px',
+                  letterSpacing: '-1%',
+                  color: 'rgba(255, 255, 255, 0.8)',
+                }}
+              >
+                Access over <span style={{ color: '#5B94FF' }}>600+ meticulously crafted components</span> built with modern frameworks. Each component is production-ready, accessible, and follows industry best practices.
+              </p>
+              <ul className="space-y-3" style={{ listStyle: 'none', padding: 0 }}>
+                <li 
+                  style={{
+                    fontFamily: 'Rubik, sans-serif',
+                    fontWeight: 400,
+                    fontSize: '20px',
+                    lineHeight: '30px',
+                    letterSpacing: '-1%',
+                    color: 'rgba(255, 255, 255, 0.7)',
+                    paddingLeft: '24px',
+                    position: 'relative',
+                  }}
+                >
+                  <span style={{ position: 'absolute', left: 0 }}>•</span>
+                  React, Vue, Angular, and Svelte support
+                </li>
+                <li 
+                  style={{
+                    fontFamily: 'Rubik, sans-serif',
+                    fontWeight: 500,
+                    fontSize: '20px',
+                    lineHeight: '30px',
+                    letterSpacing: '-1%',
+                    color: 'rgba(255, 255, 255, 0.7)',
+                    paddingLeft: '24px',
+                    position: 'relative',
+                  }}
+                >
+                  <span style={{ position: 'absolute', left: 0 }}>•</span>
+                  Fully customizable with CSS variables
+                </li>
+                <li 
+                  style={{
+                    fontFamily: 'Rubik, sans-serif',
+                    fontWeight: 500,
+                    fontSize: '20px',
+                    lineHeight: '30px',
+                    letterSpacing: '-1%',
+                    color: 'rgba(255, 255, 255, 0.7)',
+                    paddingLeft: '24px',
+                    position: 'relative',
+                  }}
+                >
+                  <span style={{ position: 'absolute', left: 0 }}>•</span>
+                  WCAG AA accessibility compliance
+                </li>
+              </ul>
         </div>
-      </div>
+            {/* Right: Video 1 */}
+            <div className="relative overflow-hidden" style={{ width: '519px', height: '402px', borderRadius: '32px' }}>
+              <video
+                src="/videos/video1.mp4"
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="w-full h-full"
+                style={{ objectFit: 'cover', borderRadius: '32px' }}
+              />
+            </div>
+          </div>
+
+          {/* Feature Row 2: Lightning-Fast Development */}
+          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+            {/* Left: Video 2 */}
+            <div className="relative overflow-hidden lg:order-1" style={{ width: '519px', height: '402px', borderRadius: '32px' }}>
+              <video
+                src="/videos/video2.mp4"
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="w-full h-full"
+                style={{ objectFit: 'cover', borderRadius: '32px' }}
+              />
+            </div>
+            {/* Right: Text Content */}
+            <div className="space-y-6 lg:order-2">
+              <h3 
+                style={{
+                  fontFamily: 'Manrope, sans-serif',
+                  fontWeight: 600,
+                  fontSize: '28px',
+                  lineHeight: '100%',
+                  letterSpacing: '0%',
+                  color: '#FFFFFF',
+                }}
+              >
+                Lightning-Fast Development
+              </h3>
+              <p 
+                style={{
+                  fontFamily: 'Rubik, sans-serif',
+                  fontWeight: 400,
+                  fontSize: '20px',
+                  lineHeight: '30px',
+                  letterSpacing: '-1%',
+                  color: 'rgba(255, 255, 255, 0.8)',
+                }}
+              >
+                Reduce development time by up to <span style={{ color: '#5B94FF' }}>80%</span> with our optimized build tools, intelligent code generation, and seamless integration workflows.
+              </p>
+              <ul className="space-y-3" style={{ listStyle: 'none', padding: 0 }}>
+                <li 
+                  style={{
+                    fontFamily: 'Rubik, sans-serif',
+                    fontWeight: 400,
+                    fontSize: '20px',
+                    lineHeight: '30px',
+                    letterSpacing: '-1%',
+                    color: 'rgba(255, 255, 255, 0.7)',
+                    paddingLeft: '24px',
+                    position: 'relative',
+                  }}
+                >
+                  <span style={{ position: 'absolute', left: 0 }}>•</span>
+                  One-click component installation
+                </li>
+                <li 
+                  style={{
+                    fontFamily: 'Rubik, sans-serif',
+                    fontWeight: 500,
+                    fontSize: '20px',
+                    lineHeight: '30px',
+                    letterSpacing: '-1%',
+                    color: 'rgba(255, 255, 255, 0.7)',
+                    paddingLeft: '24px',
+                    position: 'relative',
+                  }}
+                >
+                  <span style={{ position: 'absolute', left: 0 }}>•</span>
+                  Auto-generated TypeScript definitions
+                </li>
+                <li 
+                  style={{
+                    fontFamily: 'Rubik, sans-serif',
+                    fontWeight: 500,
+                    fontSize: '20px',
+                    lineHeight: '30px',
+                    letterSpacing: '-1%',
+                    color: 'rgba(255, 255, 255, 0.7)',
+                    paddingLeft: '24px',
+                    position: 'relative',
+                  }}
+                >
+                  <span style={{ position: 'absolute', left: 0 }}>•</span>
+                  Hot reload with style preservation
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Explore Framix Resources Section */}
+      <section className="w-full bg-white py-20 lg:py-32">
+        <div className="container mx-auto px-6 lg:px-12 max-w-7xl">
+          {/* Header */}
+          <div className="text-center mb-16">
+            <h2 
+              style={{
+                fontFamily: 'Manrope, sans-serif',
+                fontWeight: 700,
+                fontSize: '36px',
+                lineHeight: '100%',
+                letterSpacing: '0%',
+                color: '#000000',
+                marginBottom: '16px',
+              }}
+            >
+              Explore <span style={{ color: '#5B94FF' }}>Framix Resources</span>
+            </h2>
+            <p 
+              style={{
+                fontFamily: 'Rubik, sans-serif',
+                fontWeight: 400,
+                fontSize: '20px',
+                lineHeight: '30px',
+                letterSpacing: '-1%',
+                color: '#464646',
+                textAlign: 'center',
+                maxWidth: '800px',
+                margin: '0 auto',
+              }}
+            >
+              Dive deeper into our comprehensive collection of design systems, case studies, and workflow optimization tools that power the world&apos;s best digital products.
+            </p>
+          </div>
+
+          {/* Content Grid */}
+          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
+            {/* Left: UI Kit Collections */}
+            <div className="space-y-6">
+              <h3 
+                style={{
+                  fontFamily: 'Manrope, sans-serif',
+                  fontWeight: 600,
+                  fontSize: '28px',
+                  lineHeight: '100%',
+                  letterSpacing: '0%',
+                  color: '#000000',
+                }}
+              >
+                Complete UI Kit Collections
+              </h3>
+              <p 
+                style={{
+                  fontFamily: 'Rubik, sans-serif',
+                  fontWeight: 400,
+                  fontSize: '20px',
+                  lineHeight: '30px',
+                  letterSpacing: '-1%',
+                  color: '#6B6B6B',
+                }}
+              >
+                Our UI kits are more than just collections of components—they&apos;re complete design languages that tell cohesive stories. Each kit includes comprehensive documentation, usage guidelines, and real-world implementation examples from successful products.
+              </p>
+              
+              {/* UI Kit Grid */}
+              <div className="grid grid-cols-2 gap-6 mt-8">
+                <div>
+                  <h4 
+                    style={{
+                      fontFamily: 'Manrope, sans-serif',
+                      fontWeight: 700,
+                      fontSize: '20px',
+                      lineHeight: '100%',
+                      letterSpacing: '0%',
+                      color: '#000000',
+                      marginBottom: '8px',
+                    }}
+                  >
+                    SaaS Dashboard Kit
+                  </h4>
+                  <p 
+                    style={{
+                      fontFamily: 'Manrope, sans-serif',
+                      fontWeight: 600,
+                      fontSize: '16px',
+                      lineHeight: '100%',
+                      letterSpacing: '0%',
+                      color: '#6B6B6B',
+                    }}
+                  >
+                    120+ components, 15 page templates
+                  </p>
+                </div>
+                <div>
+                  <h4 
+                    style={{
+                      fontFamily: 'Manrope, sans-serif',
+                      fontWeight: 700,
+                      fontSize: '20px',
+                      lineHeight: '100%',
+                      letterSpacing: '0%',
+                      color: '#000000',
+                      marginBottom: '8px',
+                    }}
+                  >
+                    Mobile App Kit
+                  </h4>
+                  <p 
+                    style={{
+                      fontFamily: 'Manrope, sans-serif',
+                      fontWeight: 600,
+                      fontSize: '16px',
+                      lineHeight: '100%',
+                      letterSpacing: '0%',
+                      color: '#6B6B6B',
+                    }}
+                  >
+                    150+ components, 30 screens
+                  </p>
+                </div>
+                <div>
+                  <h4 
+                    style={{
+                      fontFamily: 'Manrope, sans-serif',
+                      fontWeight: 700,
+                      fontSize: '20px',
+                      lineHeight: '100%',
+                      letterSpacing: '0%',
+                      color: '#000000',
+                      marginBottom: '8px',
+                    }}
+                  >
+                    E-commerce Kit
+                  </h4>
+                  <p 
+                    style={{
+                      fontFamily: 'Manrope, sans-serif',
+                      fontWeight: 600,
+                      fontSize: '16px',
+                      lineHeight: '100%',
+                      letterSpacing: '0%',
+                      color: '#6B6B6B',
+                    }}
+                  >
+                    200+ components, 25 page templates
+                  </p>
+                </div>
+                <div>
+                  <h4 
+                    style={{
+                      fontFamily: 'Manrope, sans-serif',
+                      fontWeight: 700,
+                      fontSize: '20px',
+                      lineHeight: '100%',
+                      letterSpacing: '0%',
+                      color: '#000000',
+                      marginBottom: '8px',
+                    }}
+                  >
+                    Marketing Site Kit
+                  </h4>
+                  <p 
+                    style={{
+                      fontFamily: 'Manrope, sans-serif',
+                      fontWeight: 600,
+                      fontSize: '16px',
+                      lineHeight: '100%',
+                      letterSpacing: '0%',
+                      color: '#6B6B6B',
+                    }}
+                  >
+                    80+ components, 12 landing pages
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Statistics Cards */}
+            <div className="flex flex-col gap-6">
+              <div 
+                className="flex items-center gap-4 p-6"
+                style={{
+                  width: '519px',
+                  height: '160px',
+                  background: '#1A1A1A',
+                  borderRadius: '32px',
+                  boxShadow: '0px 4px 8px 0px rgba(0, 0, 0, 0.25)',
+                }}
+              >
+                <div className="flex items-center justify-center flex-shrink-0" style={{ width: '24px', height: '24px' }}>
+                  <Download className="w-6 h-6 text-white" />
+                </div>
+                <span 
+                  style={{
+                    width: '238px',
+                    height: '38px',
+                    fontFamily: 'Manrope, sans-serif',
+                    fontWeight: 700,
+                    fontSize: '28px',
+                    lineHeight: '100%',
+                    letterSpacing: '2%',
+                    color: '#FFFFFF',
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  2.1M+ Downloads
+                </span>
+              </div>
+              <div 
+                className="flex items-center gap-4 p-6"
+                style={{
+                  width: '519px',
+                  height: '160px',
+                  background: '#1A1A1A',
+                  borderRadius: '32px',
+                  boxShadow: '0px 4px 8px 0px rgba(0, 0, 0, 0.25)',
+                }}
+              >
+                <div className="flex items-center justify-center flex-shrink-0" style={{ width: '24px', height: '24px' }}>
+                  <Image 
+                    src={userLoveIcon}
+                    alt="User Love"
+                    width={24}
+                    height={24}
+                    style={{ filter: 'brightness(0) invert(1)', objectFit: 'contain' }}
+                  />
+                </div>
+                <span 
+                  style={{
+                    width: '238px',
+                    height: '38px',
+                    fontFamily: 'Manrope, sans-serif',
+                    fontWeight: 700,
+                    fontSize: '28px',
+                    lineHeight: '100%',
+                    letterSpacing: '2%',
+                    color: '#FFFFFF',
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  4.7/5 Rating
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Choose your Framix Plan Section */}
+      <section 
+        className="w-full flex items-center justify-center"
+        style={{ 
+          background: '#262626',
+        }}
+      >
+        <div 
+          className="mx-auto px-6 lg:px-12"
+          style={{
+            width: '100%',
+            maxWidth: '1440px',
+            minHeight: '813px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {/* Header */}
+          <div className="text-center mb-16 w-full">
+            <h2 
+              style={{
+                fontFamily: 'Manrope, sans-serif',
+                fontWeight: 700,
+                fontSize: '48px',
+                lineHeight: '56px',
+                letterSpacing: '-0.01em',
+                color: '#FFFFFF',
+                marginBottom: '16px',
+              }}
+            >
+              Choose your <span style={{ color: '#5B94FF' }}>Framix Plan</span>
+            </h2>
+            <p 
+              style={{
+                fontFamily: 'Rubik, sans-serif',
+                fontWeight: 400,
+                fontSize: '18px',
+                lineHeight: '28px',
+                letterSpacing: '-0.01em',
+                color: 'rgba(255, 255, 255, 0.8)',
+                maxWidth: '700px',
+                margin: '0 auto',
+              }}
+            >
+              Start free and upgrade as your team grows. All plans include our core component library.
+            </p>
+          </div>
+
+          {/* Pricing Cards */}
+          <div className="flex gap-8 justify-center items-start w-full">
+            {/* Free Plan */}
+            <div 
+              className="relative p-8 flex flex-col"
+              style={{
+                width: '411px',
+                height: '574px',
+                background: '#FFFFFF',
+                borderRadius: '40px',
+                boxShadow: '0px 0px 36px 2px rgba(91, 148, 255, 0.29)',
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+            >
+              <h3 
+                style={{
+                  fontFamily: 'Manrope, sans-serif',
+                  fontWeight: 600,
+                  fontSize: '28px',
+                  lineHeight: '100%',
+                  letterSpacing: '0%',
+                  color: '#000000',
+                  marginBottom: '8px',
+                }}
+              >
+                Free
+              </h3>
+              <div 
+                style={{
+                  fontFamily: 'Manrope, sans-serif',
+                  fontWeight: 600,
+                  fontSize: '28px',
+                  lineHeight: '100%',
+                  letterSpacing: '0%',
+                  color: '#000000',
+                  marginBottom: '16px',
+                }}
+              >
+                $0<span style={{ fontSize: '20px', fontWeight: 400 }}>/month</span>
+              </div>
+              <p 
+                style={{
+                  fontFamily: 'Rubik, sans-serif',
+                  fontWeight: 400,
+                  fontSize: '16px',
+                  lineHeight: '36px',
+                  letterSpacing: '-1%',
+                  color: '#6B6B6B',
+                  marginBottom: '24px',
+                }}
+              >
+                Perfect for individual designers and developers getting started with modern UI development. Access essential components and basic design systems to kickstart your projects.
+              </p>
+              <ul className="space-y-3 mb-8" style={{ listStyle: 'none', padding: 0 }}>
+                {['100+ basic components', '3 UI kit downloads per month', 'Community support', 'Basic documentation'].map((feature) => (
+                  <li 
+                    key={feature}
+                    style={{
+                      fontFamily: 'Rubik, sans-serif',
+                      fontWeight: 400,
+                      fontSize: '16px',
+                      lineHeight: '24px',
+                      letterSpacing: '-0.01em',
+                      color: '#6B6B6B',
+                      paddingLeft: '24px',
+                      position: 'relative',
+                    }}
+                  >
+                    <span style={{ position: 'absolute', left: 0 }}>•</span>
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-auto flex justify-center">
+                <button 
+                  className="transition-all duration-250 ease-out hover:opacity-90"
+                  style={{
+                    width: '315px',
+                    height: '32px',
+                    background: 'transparent',
+                    color: '#000000',
+                    border: '1px solid #E0E0E0',
+                    cursor: 'pointer',
+                    fontFamily: 'Manrope, sans-serif',
+                    fontWeight: 600,
+                    fontSize: '16px',
+                    lineHeight: '18px',
+                    letterSpacing: '-1%',
+                    borderRadius: '16px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  Get Started for free
+                </button>
+              </div>
+            </div>
+
+            {/* Pro Plan */}
+            <div 
+              className="relative p-8 flex flex-col"
+              style={{
+                width: '411px',
+                height: '574px',
+                background: '#FFFFFF',
+                borderRadius: '40px',
+                boxShadow: '0px 0px 36px 2px rgba(91, 148, 255, 0.29)',
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+            >
+              {/* Most Popular Badge */}
+              <div 
+                className="absolute -top-4 left-1/2 transform -translate-x-1/2 px-4 py-2 rounded-full"
+                style={{
+                  background: '#5B94FF',
+                  borderRadius: '20px',
+                }}
+              >
+                <span 
+                  style={{
+                    fontFamily: 'Manrope, sans-serif',
+                    fontWeight: 600,
+                    fontSize: '14px',
+                    lineHeight: '20px',
+                    color: '#FFFFFF',
+                  }}
+                >
+                  Most Popular
+                </span>
+              </div>
+              <h3 
+                style={{
+                  fontFamily: 'Manrope, sans-serif',
+                  fontWeight: 600,
+                  fontSize: '28px',
+                  lineHeight: '100%',
+                  letterSpacing: '0%',
+                  color: '#000000',
+                  marginBottom: '8px',
+                }}
+              >
+                Pro
+              </h3>
+              <div 
+                style={{
+                  fontFamily: 'Manrope, sans-serif',
+                  fontWeight: 600,
+                  fontSize: '28px',
+                  lineHeight: '100%',
+                  letterSpacing: '0%',
+                  color: '#000000',
+                  marginBottom: '16px',
+                }}
+              >
+                $29<span style={{ fontSize: '20px', fontWeight: 400 }}>/month</span>
+              </div>
+              <p 
+                style={{
+                  fontFamily: 'Rubik, sans-serif',
+                  fontWeight: 400,
+                  fontSize: '16px',
+                  lineHeight: '36px',
+                  letterSpacing: '-1%',
+                  color: '#6B6B6B',
+                  marginBottom: '24px',
+                }}
+              >
+                Designed for professional teams and growing companies who need advanced components, premium support, and unlimited access to our complete design system library.
+              </p>
+              <ul className="space-y-3 mb-8" style={{ listStyle: 'none', padding: 0 }}>
+                {['500+ premium components', 'Unlimited UI kit downloads', 'Priority support & feedback', 'Advanced customization tools', 'Team collaboration features', 'Commercial license included'].map((feature) => (
+                  <li 
+                    key={feature}
+                    style={{
+                      fontFamily: 'Rubik, sans-serif',
+                      fontWeight: 400,
+                      fontSize: '16px',
+                      lineHeight: '24px',
+                      letterSpacing: '-0.01em',
+                      color: '#6B6B6B',
+                      paddingLeft: '24px',
+                      position: 'relative',
+                    }}
+                  >
+                    <span style={{ position: 'absolute', left: 0 }}>•</span>
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-auto flex justify-center" style={{ paddingBottom: '32px' }}>
+                <button 
+                  className="transition-all duration-250 ease-out hover:opacity-90"
+                  style={{
+                    width: '315px',
+                    height: '32px',
+                    background: '#5B94FF',
+                    color: '#FFFFFF',
+                    border: '1px solid',
+                    borderColor: 'rgba(91, 148, 255, 0.3)',
+                    cursor: 'pointer',
+                    fontFamily: 'Manrope, sans-serif',
+                    fontWeight: 600,
+                    fontSize: '16px',
+                    lineHeight: '18px',
+                    letterSpacing: '-1%',
+                    borderRadius: '16px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  Upgrade to PRO
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Join the Framix Community Section */}
+      <section className="w-full bg-white py-20 lg:py-32">
+        <div className="container mx-auto px-6 lg:px-12 max-w-7xl">
+          {/* Header Block - Full width, centered */}
+          <div className="text-center mb-16">
+            <h2 
+              style={{
+                fontFamily: 'Manrope, sans-serif',
+                fontWeight: 700,
+                fontSize: '48px',
+                lineHeight: '56px',
+                letterSpacing: '-0.01em',
+                color: '#000000',
+                marginBottom: '16px',
+              }}
+            >
+              Join the <span style={{ color: '#5B94FF' }}>Framix Community</span>
+            </h2>
+            <p 
+              style={{
+                fontFamily: 'Rubik, sans-serif',
+                fontWeight: 400,
+                fontSize: '18px',
+                lineHeight: '28px',
+                letterSpacing: '-0.01em',
+                color: '#6B6B6B',
+                maxWidth: '800px',
+                margin: '0 auto',
+              }}
+            >
+              Framix is more than a product—it&apos;s a thriving ecosystem of creators, innovators, and problem-solvers who are shaping the future of digital design.
+            </p>
+          </div>
+
+          {/* Main Content Grid - 2 columns with left wider than right */}
+          <div 
+            className="grid"
+            style={{
+              gridTemplateColumns: 'repeat(12, 1fr)',
+              gap: '0',
+              columnGap: '120px',
+            }}
+          >
+            {/* Left Column: Paragraphs + Feature Cards (wider - 7 columns) */}
+            <div 
+              className="col-span-12 lg:col-span-7"
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '24px',
+              }}
+            >
+              {/* Paragraphs */}
+              <div className="space-y-6">
+                <p 
+                  style={{
+                    fontFamily: 'Rubik, sans-serif',
+                    fontWeight: 400,
+                    fontSize: '18px',
+                    lineHeight: '28px',
+                    letterSpacing: '-0.01em',
+                    color: '#6B6B6B',
+                  }}
+                >
+                  Our community represents the heart of what makes Framix special. When you join Framix, you&apos;re not just getting access to components—you&apos;re becoming part of a global network of <span style={{ color: '#5B94FF', fontWeight: 600 }}>600+ designers and developers</span> who share knowledge, collaborate on projects, and push the boundaries of what&apos;s possible in digital design.
+                </p>
+                <p 
+                  style={{
+                    fontFamily: 'Rubik, sans-serif',
+                    fontWeight: 400,
+                    fontSize: '18px',
+                    lineHeight: '28px',
+                    letterSpacing: '-0.01em',
+                    color: '#6B6B6B',
+                  }}
+                >
+                  From weekly design challenges to monthly virtual meetups, from open-source contributions to mentorship programs, the Framix community is where careers are accelerated and lifelong connections are made.
+                </p>
+              </div>
+
+              {/* Feature Cards - 4 columns grid */}
+              <div className="grid grid-cols-2 lg:grid-cols-4" style={{ gap: '10px', width: '100%' }}>
+                {[
+                  { icon: Users, title: 'Active Discord', description: '8,200+ daily active members' },
+                  { icon: Code, title: 'Open Source', description: '45+ community projects' },
+                  { icon: BookOpen, title: 'Learning Resources', description: '150+ tutorials and guides' },
+                  { icon: Heart, title: 'Monthly Events', description: 'Workshops & networking' },
+                ].map((feature, index) => {
+                  const IconComponent = feature.icon
+                  return (
+                    <div 
+                      key={index}
+                      className="rounded-2xl flex flex-col items-center justify-center"
+                      style={{
+                        width: '100%',
+                        maxWidth: '204px',
+                        height: '116px',
+                        background: '#EAEAEA',
+                        borderRadius: '20px',
+                        paddingTop: '20px',
+                        paddingRight: '31px',
+                        paddingBottom: '20px',
+                        paddingLeft: '31px',
+                        gap: '10px',
+                      }}
+                    >
+                      <IconComponent 
+                        className="text-[#5B94FF]" 
+                        style={{ 
+                          width: '32px',
+                          height: '32px',
+                          margin: 0,
+                          flexShrink: 0,
+                        }} 
+                      />
+                      <h4 
+                        style={{
+                          fontFamily: 'Manrope, sans-serif',
+                          fontWeight: 700,
+                          fontSize: '16px',
+                          lineHeight: '100%',
+                          letterSpacing: '2%',
+                          textAlign: 'center',
+                          color: '#000000',
+                          margin: 0,
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {feature.title}
+                      </h4>
+                      <p 
+                        style={{
+                          fontFamily: 'Rubik, sans-serif',
+                          fontWeight: 400,
+                          fontSize: '12px',
+                          lineHeight: '100%',
+                          letterSpacing: '2%',
+                          textAlign: 'center',
+                          color: '#6B6B6B',
+                          margin: 0,
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {feature.description}
+                      </p>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Right Column: Testimonials (narrower - 5 columns, pushed right) */}
+            <div 
+              className="col-span-12 lg:col-span-5 flex flex-col"
+              style={{ 
+                gap: '10px',
+                paddingLeft: '0',
+              }}
+            >
+              {/* Testimonial 1 */}
+              <div 
+                className="rounded-3xl flex flex-col"
+                style={{
+                  width: '100%',
+                  maxWidth: '411px',
+                  minHeight: '172px',
+                  background: '#242424',
+                  borderRadius: '20px',
+                  padding: '16px',
+                  gap: '10px',
+                }}
+              >
+                {/* Title */}
+                <h4 
+                  style={{
+                    fontFamily: 'Manrope, sans-serif',
+                    fontWeight: 700,
+                    fontSize: '16px',
+                    lineHeight: '100%',
+                    letterSpacing: '2%',
+                    color: '#FFFFFF',
+                    margin: 0,
+                  }}
+                >
+                  Framix transformed our workflow
+                </h4>
+                
+                {/* Quote */}
+                <p 
+                  style={{
+                    fontFamily: 'Rubik, sans-serif',
+                    fontWeight: 300,
+                    fontSize: '12px',
+                    lineHeight: '100%',
+                    letterSpacing: '3%',
+                    color: '#D3D3D3',
+                    margin: 0,
+                    flex: 1,
+                  }}
+                >
+                  &quot;We reduced our design-to-development handoff time by 70%  and <br/> our customers love the consistent experience across all <br/> touchpoints.&quot;
+                </p>
+                
+                {/* Footer: Avatar + Author Details */}
+                <div className="flex items-center gap-3" style={{ marginTop: 'auto' }}>
+                  <div 
+                    className="rounded-full overflow-hidden flex-shrink-0"
+                    style={{ 
+                      width: '39px',
+                      height: '39px',
+                      borderRadius: '50%',
+                    }}
+                  >
+                    <Image 
+                      src={author1}
+                      alt="Sarah Chen"
+                      width={39}
+                      height={39}
+                      className="w-full h-full object-cover"
+                      style={{ borderRadius: '50%' }}
+                    />
+                  </div>
+                  <div>
+                    <div 
+                      style={{
+                        fontFamily: 'Manrope, sans-serif',
+                        fontWeight: 700,
+                        fontSize: '16px',
+                        lineHeight: '100%',
+                        letterSpacing: '2%',
+                        color: '#5B94FF',
+                      }}
+                    >
+                      Sarah Chen
+                    </div>
+                    <div 
+                      style={{
+                        fontFamily: 'Manrope, sans-serif',
+                        fontWeight: 500,
+                        fontSize: '12px',
+                        lineHeight: '100%',
+                        letterSpacing: '2%',
+                        color: '#D3D3D3',
+                      }}
+                    >
+                      Lead Designer at Stripe
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Testimonial 2 */}
+              <div 
+                className="rounded-3xl flex flex-col"
+                style={{
+                  width: '100%',
+                  maxWidth: '411px',
+                  minHeight: '172px',
+                  background: '#242424',
+                  borderRadius: '20px',
+                  padding: '16px',
+                  gap: '10px',
+                }}
+              >
+                {/* Title */}
+                <h4 
+                  style={{
+                    fontFamily: 'Manrope, sans-serif',
+                    fontWeight: 700,
+                    fontSize: '16px',
+                    lineHeight: '100%',
+                    letterSpacing: '2%',
+                    color: '#FFFFFF',
+                    margin: 0,
+                  }}
+                >
+                  Best investment we&apos;ve made
+                </h4>
+                
+                {/* Quote */}
+                <p 
+                  style={{
+                    fontFamily: 'Rubik, sans-serif',
+                    fontWeight: 300,
+                    fontSize: '12px',
+                    lineHeight: '100%',
+                    letterSpacing: '2%',
+                    color: '#D3D3D3',
+                    margin: 0,
+                    flex: 1,
+                  }}
+                >
+                  &quot;The component quality and documentation is unmatched. Our <br/> entire team was productive within days of adopting Framix.&quot;
+                </p>
+                
+                {/* Footer: Avatar + Author Details */}
+                <div className="flex items-center gap-3" style={{ marginTop: 'auto' }}>
+                  <div 
+                    className="rounded-full overflow-hidden flex-shrink-0"
+                    style={{ 
+                      width: '39px',
+                      height: '39px',
+                      borderRadius: '50%',
+                    }}
+                  >
+                    <Image 
+                      src={author2}
+                      alt="Marcus Rodriguez"
+                      width={39}
+                      height={39}
+                      className="w-full h-full object-cover"
+                      style={{ borderRadius: '50%' }}
+                    />
+                  </div>
+                  <div>
+                    <div 
+                      style={{
+                        fontFamily: 'Manrope, sans-serif',
+                        fontWeight: 700,
+                        fontSize: '16px',
+                        lineHeight: '100%',
+                        letterSpacing: '2%',
+                        color: '#5B94FF',
+                      }}
+                    >
+                      Marcus Rodriguez
+                    </div>
+                    <div 
+                      style={{
+                        fontFamily: 'Manrope, sans-serif',
+                        fontWeight: 500,
+                        fontSize: '12px',
+                        lineHeight: '100%',
+                        letterSpacing: '2%',
+                        color: '#D3D3D3',
+                      }}
+                    >
+                      CTO at Linear
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Strap Section */}
+      <section 
+        className="w-full py-20 lg:py-32 flex items-center justify-center relative"
+        style={{
+          background: '#262626',
+        }}
+      >
+        {/* Noise texture overlay */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.4'/%3E%3C/svg%3E")`,
+            opacity: 0.15,
+            mixBlendMode: 'overlay',
+            zIndex: 0,
+          }}
+        />
+        <div className="container mx-auto px-6 lg:px-12 max-w-7xl text-center relative z-10">
+          <h2 
+            style={{
+              fontFamily: 'Manrope, sans-serif',
+              fontWeight: 700,
+              fontSize: '36px',
+              lineHeight: '100%',
+              letterSpacing: '-0.01em',
+              color: '#FFFFFF',
+              marginBottom: '16px',
+            }}
+          >
+            Start Creating with <span style={{ color: '#5B94FF' }}>Framix</span> Today
+          </h2>
+          <p 
+            style={{
+              fontFamily: 'Rubik, sans-serif',
+              fontWeight: 400,
+              fontSize: '20px',
+              lineHeight: '30px',
+              letterSpacing: '-0.01em',
+              color: '#BFBFBF',
+              marginBottom: '32px',
+              maxWidth: '800px',
+              marginLeft: 'auto',
+              marginRight: 'auto',
+            }}
+          >
+            Join 600+ designers & developers who are already accelerating their workflow, shipping faster, and building better products with Framix.
+          </p>
+          <div className="flex justify-center mb-6">
+            <button 
+              className="transition-all duration-250 ease-out hover:opacity-90"
+              style={{
+                width: '158px',
+                height: '32px',
+                background: '#5B94FF',
+                color: '#FFFFFF',
+                border: 'none',
+                borderRadius: '16px',
+                cursor: 'pointer',
+                fontFamily: 'Manrope, sans-serif',
+                fontWeight: 600,
+                fontSize: '14px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              Get Started
+              <Image 
+                src={vectorIcon}
+                alt="Arrow"
+                width={10}
+                height={10}
+                style={{
+                  width: '10px',
+                  height: '10px',
+                  marginLeft: '8px',
+                  border: '2px solid',
+                  borderColor: 'transparent',
+                }}
+              />
+            </button>
+          </div>
+          <p 
+            style={{
+              fontFamily: 'Rubik, sans-serif',
+              fontWeight: 400,
+              fontSize: '14px',
+              lineHeight: '20px',
+              letterSpacing: '-0.01em',
+              color: 'rgba(255, 255, 255, 0.6)',
+            }}
+          >
+            No credit card required • Start building in minutes • Cancel anytime
+          </p>
+        </div>
+      </section>
+
     </main>
+    <Footer />
+    </>
   )
 }
 
