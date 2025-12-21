@@ -3,21 +3,53 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #000000;
-}
-
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 100px;
+  --background: #0a0a0a;
+  --foreground: #ededed;
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+@keyframes verticalPingPong {
+  0% {
+    transform: translateY(-20px);
+  }
+  100% {
+    transform: translateY(20px);
+  }
+}
+
+.vertical-ping-pong {
+  animation: verticalPingPong 4s ease-in-out infinite alternate;
+}
+
+@keyframes verticalTextCycle {
+  0% {
+    transform: translateY(0);
+  }
+  33.33% {
+    transform: translateY(-40px);
+  }
+  66.66% {
+    transform: translateY(-80px);
+  }
+  100% {
+    transform: translateY(-40px);
+  }
+}
+
+.vertical-text-cycle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  animation: verticalTextCycle 3s ease-in-out infinite alternate;
+}
+
+.vertical-text-cycle .text-item {
+  flex-shrink: 0;
 }
 

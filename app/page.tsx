@@ -6,6 +6,7 @@ import logo from '@/components/images/logo.png'
 import { useRef, useState, useEffect } from 'react'
 import FloatingComponentGallery from '@/components/FloatingComponentGallery'
 import TrustBar from '@/components/TrustBar'
+import WhatIsFramix from '@/components/WhatIsFramix'
 import image1 from '@/components/images/image1.png'
 import image2 from '@/components/images/image2.png'
 import image3 from '@/components/images/image3.png'
@@ -528,6 +529,9 @@ export default function Home() {
 
       {/* Trust Strip */}
       <TrustBar />
+
+      {/* What is FRAMIX Section */}
+      <WhatIsFramix />
 
       {/* Components Section */}
       <div ref={componentsRef} className="min-h-screen container mx-auto px-6 lg:px-12 py-12 lg:py-16 flex items-center">
